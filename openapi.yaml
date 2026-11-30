@@ -1,0 +1,29 @@
+openapi: "3.1.0"
+info:
+  title: Segment extension
+  description: |
+    Segment customer-data-platform operations: track, identify and group.
+
+    This package registers no HTTP routes, so `paths` is empty. It is served as sandbox functions,
+    which the platform invokes by name from Workflows (see `x-k9o-functions`).
+  version: "1.0.0"
+  contact: { name: Kilimanjaro, url: https://kilimanjaro.dev }
+
+paths: {}
+
+x-k9o-functions:
+  - name: track
+    runtime: bun
+    tier: sandbox
+    entry_point: src/background.ts
+    description: Sends a track event for a user to Segment.
+  - name: identify
+    runtime: bun
+    tier: sandbox
+    entry_point: src/background.ts
+    description: Sends an identify call with user traits to Segment.
+  - name: group
+    runtime: bun
+    tier: sandbox
+    entry_point: src/background.ts
+    description: Sends a group call associating a user with an account to Segment.
