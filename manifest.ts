@@ -32,7 +32,7 @@ export const manifest: Manifest = {
   manifest_version: MANIFEST_VERSION_V2_LAUNCH,
   slug: "segment",
   name: "Segment",
-  version: "1.0.3",
+  version: "1.0.4",
   publisher: { name: "Kilimanjaro", url: "https://kilimanjaro.dev" },
   description:
     "Segment event analytics in Pathmaker Workflows: track events + identify users + group accounts. Write key Kibo-encrypted; US/EU region routing for GDPR-aligned data residency.",
