@@ -1,26 +1,35 @@
 # Segment
 
-Sends track, identify and group calls to Segment.
+Segment sends track, identify and group calls to the Segment HTTP Tracking API.
 
-## What it does
+For: evaluators (sections 2 and 3), integrators (sections 1 and 4 and the usage guide), operators (sections 5 to 7).
 
-Each function builds a JSON `POST` to the Segment HTTP Tracking API (`/v1/track`, `/v1/identify`, `/v1/group`) and sends it through the platform's authenticated-send route. Segment takes the write key as the HTTP Basic username with an empty password. The platform builds that header. The extension never holds or sees the write key.
+## Contents
 
-## What you need
+1. [Quick start](#1-quick-start)
+2. [What it does and does not do](#2-what-it-does-and-does-not-do)
+3. [Requirements](#3-requirements)
+4. [Install and configure](#4-install-and-configure)
+5. [Troubleshooting](#5-troubleshooting)
+6. [What it stores and where it sends data](#6-what-it-stores-and-where-it-sends-data)
+7. [Limits](#7-limits)
+8. [Placeholders](#8-placeholders)
+9. [Where to go next](#9-where-to-go-next)
 
-- A credential role named `segment-api` (shape `http_basic`). You bind your Segment write key and the origin for your region, US or EU.
+## 1. Quick start
 
-## Functions
+The extension has no quick start that runs from a clean project, because every call needs an installed extension, a bound credential role and a gateway.
 
-| Function | What it does |
-|---|---|
-| `track` | Sends an event for a user (`event`, `userId`, optional `properties`, `context`, `timestamp`). |
-| `identify` | Sends user traits (`userId`, optional `traits`, `timestamp`). |
-| `group` | Associates a user with an account (`userId`, `groupId`, optional `traits`, `timestamp`). |
+Before you start, you need:
 
-## Example
+1. The extension installed in a project, with the role `segment-api` bound to your Segment write key and the origin for your region (US or EU).
+2. A user id from your own system.
 
-This builds the payloads for `track`, `identify` and `group` and reads the result. The gateway supplies the way to invoke a function.
+### Example
+
+This builds the payloads for `track`, `identify` and `group` and reads the result. The gateway supplies the way to invoke a function. It is `snippets/illustrative/track-identify-group.ts`.
+
+Illustrative: shows the shape of the call. Replace the placeholders for your project.
 
 ```ts
 // The payloads for the functions `track`, `identify` and `group`, and the handling of the result.
@@ -61,21 +70,66 @@ console.log(JSON.stringify({ track, identify, group }));
 export { interpret, interpretError };
 ```
 
-For tasks in order, read the [usage guide](usage-guide.md). For ready-to-adapt code, see the [snippets](snippets/illustrative/).
+For tasks in order, read the [usage guide](usage-guide.md). For more code, see the [snippets](snippets/illustrative/).
 
-## Data stored
+## 2. What it does and does not do
 
-None. The extension declares no tables and keeps no copy of what it sends.
+It does:
 
-## Settings
+- Declare three functions: `track`, `identify` and `group`.
+- Build a JSON `POST` to `/v1/track`, `/v1/identify` or `/v1/group` and send it through the platform's authenticated-send route.
+- Report the Segment answer as `{ success, messageId }`.
+- Refuse a payload that fails validation with `SEGMENT_VALIDATION_ERROR` and send nothing.
 
-None.
+| Function | What it does |
+|---|---|
+| `track` | Sends an event for a user (`event`, `userId`, optional `properties`, `context`, `timestamp`). |
+| `identify` | Sends user traits (`userId`, optional `traits`, `timestamp`). |
+| `group` | Associates a user with an account (`userId`, `groupId`, optional `traits`, `timestamp`). |
 
-## Permissions
+It does not:
 
-`egress authenticated_send` on the `segment-api` role only.
+- Hold or see the write key. Segment takes it as the HTTP Basic username with an empty password, and the platform builds that header.
+- Send `page`, `screen`, `alias` or batch calls. The three functions above are the whole surface.
+- Create tables or keep a copy of what it sends.
 
-## Where to go next
+## 3. Requirements
 
-- [Usage guide](usage-guide.md): the tasks in order, with the checks and the errors.
+- A credential role named `segment-api` (shape `http_basic`), bound to your Segment write key and the origin for your region.
+
+## 4. Install and configure
+
+The extension has no settings. At install, an operator binds the role `segment-api` to the write key and chooses the origin for the region (US or EU). The extension's permission is `egress authenticated_send` on that role, and nothing else.
+
+## 5. Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `SEGMENT_VALIDATION_ERROR` | The payload failed a check before any call was made: `event`, `userId` or `groupId` is missing or blank. | Read the message, which names the field, and correct the payload. |
+| `SEGMENT_API_ERROR` | Segment answered with a refusal. | Check the write key and the region origin bound to the role. |
+| `SEGMENT_CREDENTIAL_BROKER_UNAVAILABLE` | The platform could not send for the role. | Check that the role `segment-api` is bound. |
+
+## 6. What it stores and where it sends data
+
+**Stored.** Nothing. The extension declares no tables and keeps no copy of what it sends.
+
+**Sent.** Each call sends one HTTPS `POST` to the Segment origin you bound for the role, through the platform's authenticated-send route. The body holds the fields you passed. The platform adds the Basic header. The extension grants no other host.
+
+## 7. Limits
+
+The extension sets no limit of its own beyond the payload checks in section 5. Segment's own limits on request size and rate apply.
+
+## 8. Placeholders
+
+| Placeholder | Meaning |
+|---|---|
+| `<event-name>` | The name of an event to record. |
+| `<user-id>` | A user's id in your own system. |
+| `<group-id>` | An account's id in your own system. |
+| `<plan-name>` | A value for an event property. |
+| `<role-name>` | A value for a user trait. |
+
+## 9. Where to go next
+
+- [usage-guide.md](usage-guide.md): send an event, send user traits, link a user to an account, and handle a refusal.
 - [snippets/illustrative](snippets/illustrative/): code for each function, with placeholders for your own values.
