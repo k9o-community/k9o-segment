@@ -7,7 +7,7 @@ import { install, uninstall, isRegionCompatibleWithCustody, RETIRED_MESSAGE } fr
 import { SegmentErrorCode } from "../src/error.ts";
 
 describe("segment manifest", () => {
-  test("slug + Trailblazer + Free (pricing omitted)", () => {
+  test("slug and plan label", () => {
     expect(manifest.slug).toBe("segment");
     expect(manifest.attribution?.trailblazer).toBeUndefined();
     expect((manifest as Record<string, unknown>)["tier_gating"]).toBeUndefined(); // retired field

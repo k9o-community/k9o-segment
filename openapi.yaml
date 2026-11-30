@@ -6,8 +6,8 @@ info:
 
     This package registers no HTTP routes, so `paths` is empty. It is served as sandbox functions,
     which the platform invokes by name from Workflows (see `x-k9o-functions`).
-  version: "1.0.0"
-  contact: { name: Kilimanjaro, url: https://kilimanjaro.dev }
+  version: "1.0.1"
+  contact: { name: Kilimanjaro }
 
 paths: {}
 

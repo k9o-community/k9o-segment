@@ -1,7 +1,7 @@
 {
   "name": "@k9o-ext/segment",
-  "version": "1.0.0",
-  "description": "Segment event analytics connector for K9O Extensions \u2014 track, identify, group.",
+  "version": "1.0.1",
+  "description": "Segment event analytics connector for K9O Extensions - track, identify, group.",
   "type": "module",
   "main": "src/main.ts",
   "types": "src/main.ts",
